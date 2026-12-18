@@ -1,9 +1,14 @@
-from Scene import Scene
-from SceneParser import parse_scene
-from Scene import normalize
-from SceneParser import parse_scene
-from Ray import Ray,Hit
-from Light import Light
+from scene import Scene
+from utils import normalize
+from ray import Ray,Hit
+from camera import Camera
+from light import Light
+from material import Material
+from scene_settings import SceneSettings
+from surfaces.cube import Cube
+from surfaces.infinite_plane import Plane
+from surfaces.sphere import Sphere
+from surfaces.surface import Surface
 from PIL import Image
 import numpy as np
 import argparse
@@ -71,6 +76,82 @@ class RayTracer:
         return img_mat
 
 
+
+def parse_scene_file(file_path):
+    '''
+    the scene parser from the course skeleton.
+    vectors are wrapped in np.array because Camera, Plane and Cube
+    do vector math in their constructors
+    '''
+    objects = []
+    camera = None
+    scene_settings = None
+    with open(file_path, 'r') as f:
+        for line in f:
+            line = line.strip()
+            if not line or line.startswith("#"):
+                continue
+            parts = line.split()
+            obj_type = parts[0]
+            params = [float(p) for p in parts[1:]]
+            if obj_type == "cam":
+                camera = Camera(np.array(params[:3]), np.array(params[3:6]), np.array(params[6:9]), params[9], params[10])
+            elif obj_type == "set":
+                scene_settings = SceneSettings(np.array(params[:3]), params[3], params[4])
+            elif obj_type == "mtl":
+                material = Material(np.array(params[:3]), np.array(params[3:6]), np.array(params[6:9]), params[9], params[10])
+                objects.append(material)
+            elif obj_type == "sph":
+                sphere = Sphere(np.array(params[:3]), params[3], int(params[4]))
+                objects.append(sphere)
+            elif obj_type == "pln":
+                plane = Plane(np.array(params[:3]), params[3], int(params[4]))
+                objects.append(plane)
+            elif obj_type == "box":
+                cube = Cube(np.array(params[:3]), params[3], int(params[4]))
+                objects.append(cube)
+            elif obj_type == "lgt":
+                light = Light(np.array(params[:3]), np.array(params[3:6]), params[6], params[7], params[8])
+                objects.append(light)
+            else:
+                raise ValueError("Unknown object type: {}".format(obj_type))
+    return camera, scene_settings, objects
+
+
+def build_scene(camera, scene_settings, objects) -> Scene:
+    '''
+    turn the skeleton parser output into a Scene object.
+    the parser gives every surface its material index (starting from 1),
+    here it is replaced with the matching Material object
+    '''
+    if camera is None:
+        raise ValueError("no camera (cam) was defined in the scene")
+    if scene_settings is None:
+        raise ValueError("no general settings (set) were defined in the scene")
+
+    materials = [o for o in objects if isinstance(o, Material)]
+    lights = [o for o in objects if isinstance(o, Light)]
+    surfaces = [o for o in objects if isinstance(o, Surface)]
+
+    for surface in surfaces:
+        index = surface.material - 1
+        if index < 0 or index >= len(materials):
+            raise ValueError(f"material index {surface.material} does not exist")
+        surface.material = materials[index]
+
+    return Scene(background_color=scene_settings.background_color,
+                 shadow_ray_root_count=int(scene_settings.root_number_shadow_rays),
+                 max_recursion=int(scene_settings.max_recursions),
+                 camera=camera,
+                 surfaces=surfaces,
+                 lights=lights,
+                 materials=materials)
+
+
+def parse_scene(file_path: str) -> Scene:
+    return build_scene(*parse_scene_file(file_path))
+
+
 def save_image(img: np.ndarray, output_path: str) -> None:
     img_uint8 = (np.clip(img, 0.0, 1.0) * 255).astype(np.uint8)
     Image.fromarray(img_uint8).save(output_path)
@@ -83,7 +164,7 @@ def main(
     scene_file: str,
     output_image: str,
     width: int = DEFAULT_RESOLUTION,
-    height: int = DEFAULT_RESOLUTION) -> None:
+    height: int = DEFAULT_RESOLUTION):
     
     scene = parse_scene(scene_file)
     tracer = RayTracer(scene)

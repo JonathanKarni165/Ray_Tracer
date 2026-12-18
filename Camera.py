@@ -1,8 +1,6 @@
 import numpy as np
-from Ray import Ray
-
-def normalize(v: np.ndarray):
-    return v/ np.linalg.norm(v)
+from ray import Ray
+from utils import normalize
 
 class Camera:
     def __init__(self,

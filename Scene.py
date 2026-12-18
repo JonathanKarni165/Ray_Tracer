@@ -1,9 +1,7 @@
 import numpy as np
-from Ray import Ray
-from Camera import Camera, normalize
-from Surface import Surface
-from Light import Light
-from PIL import Image
+from camera import Camera
+from surfaces.surface import Surface
+from light import Light
 
 class Scene:
     def __init__(self,

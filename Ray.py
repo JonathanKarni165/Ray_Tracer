@@ -1,5 +1,5 @@
 import numpy as np
-from Material import Material
+from material import Material
 
 class Ray:
     def __init__(self, 

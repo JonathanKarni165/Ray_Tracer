@@ -6,8 +6,8 @@ class Material:
                  diffuse_color :        np.ndarray,
                  specular_color:        np.ndarray,
                  reflection_color:      np.ndarray,
-                 phong_specular_coef:   int,
-                 transparency:           int):
+                 phong_specular_coef:   float,
+                 transparency:          float):
         self.diff_clr = diffuse_color
         self.spec_clr = specular_color
         self.rflct_clr = reflection_color

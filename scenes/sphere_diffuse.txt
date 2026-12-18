@@ -13,5 +13,8 @@ mtl     0.2 0.35 0.9   1.0 1.0 1.0   0.0 0.0 0.0  30     0
 # sph   cx cy cz   radius  material
 sph     1  1  0    1.0     1
 
+# sph   cx cy cz   radius  material
+sph     -1  1  0    1.0     1
+
 # lgt   px py pz    r g b       spec  shadow  radius
 lgt     3  3  4     1.0 1.0 1.0  1.0   0.5     0.1
