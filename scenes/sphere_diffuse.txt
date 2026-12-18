@@ -1,0 +1,17 @@
+# simplest possible scene: one blue sphere, one white light
+# used as the diffuse only baseline
+
+# cam   px py pz    lx ly lz    ux uy uz    screen_dist  screen_width
+cam     0  0  5      0  0  0     0  1  0    3          3
+
+# set   bg_r bg_g bg_b   shadow_rays  max_recursion
+set     0.1  0.15  0.2    1            1
+
+# mtl   dr dg db      sr sg sb      rr rg rb     phong  transp
+mtl     0.2 0.35 0.9   1.0 1.0 1.0   0.0 0.0 0.0  30     0
+
+# sph   cx cy cz   radius  material
+sph     1  1  0    1.0     1
+
+# lgt   px py pz    r g b       spec  shadow  radius
+lgt     3  3  4     1.0 1.0 1.0  1.0   0.5     0.1
